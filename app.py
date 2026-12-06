@@ -25,6 +25,18 @@ from scenario_data import (
     STATE_PROBABILITIES_PERCENT,
 )
 
+def _dark_figure(fig):
+    """Visual only: same traces and values, restyled for the dark dashboard."""
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#EDE9F7", family="DM Sans, sans-serif"),
+        xaxis=dict(gridcolor="rgba(255,255,255,.06)", zerolinecolor="rgba(255,255,255,.10)"),
+        yaxis=dict(gridcolor="rgba(255,255,255,.07)", zerolinecolor="rgba(255,255,255,.10)"),
+        legend=dict(font=dict(color="#EDE9F7")),
+    )
+    return fig
+
 st.set_page_config(
     page_title="Nile & Bean | Decision Studio",
     layout="wide",
@@ -35,50 +47,97 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
     :root {
-      --paper:#FCFAFF; --canvas:#E6E3ED; --ink:#17152B; --muted:#4B465A;
-      --coral:#FF5A4F; --yellow:#FFE247; --blue:#3155D8; --line:#BDB9CC; --soft:#DFDDE8;
+      --bg:#08060E; --bg-soft:#0E0A18; --ink:#F3EFFC; --muted:#A79FBE;
+      --card:rgba(255,255,255,.045); --card-strong:rgba(255,255,255,.08);
+      --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.20);
+      --violet:#A78BFA; --violet-soft:#C9BCFF; --lilac:#C7B9F7; --mint:#5EEAD4; --amber:#FBBF24;
     }
     html, body, [class*="css"] { font-family:'DM Sans','Trebuchet MS',sans-serif; color:var(--ink); }
-    .stApp { background:var(--canvas); }
-    .block-container { max-width:1320px; padding-top:1.2rem; padding-bottom:3rem; }
-    h1,h2,h3 { font-family:'Newsreader',Georgia,serif !important; letter-spacing:-.025em; color:var(--ink); }
-    h1 { font-size:clamp(2.15rem,3.5vw,3.25rem) !important; line-height:1.04 !important; }
-    h2 { font-size:1.8rem !important; }
-    p,li,label,[data-testid="stCaptionContainer"] { color:var(--ink); }
-    .hero { background:var(--ink); color:var(--paper); padding:1.8rem 2.2rem; border-radius:22px; border-bottom:7px solid var(--yellow); margin-bottom:1rem; animation:pop-in 620ms cubic-bezier(.2,.8,.2,1) both; }
-    .hero * { color:var(--paper) !important; }
-    .hero-kicker { text-transform:uppercase; letter-spacing:.13em; font-size:.72rem; font-weight:700; color:var(--yellow) !important; margin-bottom:.75rem; }
-    .hero h1 { max-width:940px; margin:0 0 .65rem 0; }
-    .hero-copy { max-width:900px; color:#F0EEF7 !important; font-size:1rem; line-height:1.6; margin:0; }
-    .hero-meta { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
-    .pill { display:inline-block; border:1px solid #B6B2C8; border-radius:999px; padding:.32rem .7rem; font-size:.77rem; }
-    .section-label { color:var(--ink); text-transform:uppercase; letter-spacing:.12em; font-size:.72rem; font-weight:700; margin:0 0 .3rem 0; }
-    .section-label::before { content:""; display:inline-block; width:.55rem; height:.55rem; background:var(--coral); border-radius:50%; margin-right:.45rem; }
-    .surface { height:100%; background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:1rem 1.1rem; transition:transform 180ms ease,box-shadow 180ms ease; }
-    .surface:hover,.surface:focus-within { transform:translateY(-4px) scale(1.006); box-shadow:0 12px 24px rgba(23,21,43,.14); }
-    .surface h3 { font-size:1.25rem !important; margin:.1rem 0 .45rem 0; }
-    .surface p { color:var(--muted); line-height:1.5; margin:0; }
-    .metric-strip { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:.8rem .95rem; height:100%; animation:pop-in 520ms cubic-bezier(.2,.8,.2,1) both; }
-    .metric-strip b { display:block; font-family:'Newsreader',Georgia,serif; font-size:1.25rem; }
+    .stApp {
+      background:
+        radial-gradient(1100px 520px at 78% -12%, rgba(139,92,246,.30), transparent 62%),
+        radial-gradient(760px 420px at 6% 2%, rgba(94,234,212,.10), transparent 62%),
+        radial-gradient(900px 620px at 50% 112%, rgba(167,139,250,.14), transparent 66%),
+        var(--bg);
+      color:var(--ink);
+    }
+    [data-testid="stHeader"] { background:transparent; }
+    [data-testid="stToolbar"] { right:.5rem; }
+    .block-container { max-width:1320px; padding-top:1.6rem; padding-bottom:3rem; }
+    h1,h2,h3,h4 { font-family:'Plus Jakarta Sans','DM Sans',sans-serif !important; letter-spacing:-.02em; color:var(--ink); }
+    h1 { font-size:clamp(2.05rem,3.3vw,3rem) !important; line-height:1.06 !important; }
+    h2 { font-size:1.65rem !important; }
+    h3 { font-size:1.12rem !important; }
+    p,li { color:var(--ink); }
+    [data-testid="stCaptionContainer"] p { color:var(--muted) !important; }
+    [data-testid="stWidgetLabel"] p { color:var(--muted) !important; font-size:.85rem; }
+    .hero { position:relative; overflow:hidden; background:linear-gradient(120deg, rgba(167,139,250,.26), rgba(12,9,22,.88) 58%); border:1px solid var(--line); border-radius:24px; padding:2rem 2.2rem; margin-bottom:1.1rem; box-shadow:0 26px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07); animation:pop-in 620ms cubic-bezier(.2,.8,.2,1) both; }
+    .hero::after { content:""; position:absolute; width:360px; height:360px; right:-100px; top:-150px; border-radius:50%; background:radial-gradient(circle, rgba(199,185,247,.34), transparent 70%); filter:blur(8px); pointer-events:none; }
+    .hero > * { position:relative; z-index:1; }
+    .hero-kicker { text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:700; color:var(--violet-soft) !important; margin-bottom:.8rem; }
+    .hero h1 { max-width:900px; margin:0 0 .7rem 0; }
+    .hero-copy { max-width:820px; color:var(--muted) !important; font-size:1rem; line-height:1.6; margin:0; }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.1rem; }
+    .pill { display:inline-block; border:1px solid var(--line-strong); background:rgba(255,255,255,.05); border-radius:999px; padding:.34rem .8rem; font-size:.76rem; color:var(--ink); }
+    .section-label { color:var(--violet-soft); text-transform:uppercase; letter-spacing:.14em; font-size:.72rem; font-weight:700; margin:0 0 .35rem 0; }
+    .section-label::before { content:""; display:inline-block; width:.5rem; height:.5rem; background:var(--violet); border-radius:50%; margin-right:.5rem; box-shadow:0 0 12px rgba(167,139,250,.9); }
+    .surface { height:100%; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.15rem 1.25rem; backdrop-filter:blur(10px); transition:transform 180ms ease,box-shadow 180ms ease,border-color 180ms ease; }
+    .surface:hover,.surface:focus-within { transform:translateY(-3px); box-shadow:0 18px 40px rgba(0,0,0,.45); border-color:rgba(167,139,250,.45); }
+    .surface h3 { font-size:1.15rem !important; margin:.1rem 0 .45rem 0; }
+    .surface p { color:var(--muted); line-height:1.55; margin:0; }
+    .metric-strip { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:.9rem 1rem; height:100%; backdrop-filter:blur(10px); animation:pop-in 520ms cubic-bezier(.2,.8,.2,1) both; }
+    .metric-strip b { display:block; font-family:'Plus Jakarta Sans',sans-serif; font-size:1.02rem; color:var(--ink); }
     .metric-strip span { color:var(--muted); font-size:.8rem; }
-    .notice { background:#FFF2A8; color:var(--ink); border-left:5px solid var(--coral); padding:.8rem 1rem; border-radius:8px; line-height:1.5; }
-    .recommendation { background:var(--ink); color:var(--paper); border-radius:16px; border-bottom:6px solid var(--yellow); padding:1.25rem 1.5rem; }
-    .recommendation * { color:var(--paper) !important; }
-    .recommendation .eyebrow { color:var(--yellow) !important; font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-    .recommendation h2 { margin:.35rem 0; }
-    [data-testid="stSidebar"] { background:var(--paper); border-right:1px solid var(--line); }
-    [data-testid="stTabs"] [role="tablist"] { gap:.3rem; border-bottom:1px solid var(--line); }
-    [data-testid="stTabs"] button[role="tab"] { border-radius:9px 9px 0 0; padding:.6rem .85rem; }
-    [data-testid="stTabs"] button[aria-selected="true"] { color:var(--ink) !important; background:var(--yellow) !important; border-bottom-color:var(--yellow) !important; font-weight:700; }
-    [data-testid="stDataFrame"], [data-testid="stTable"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-    button,input,textarea,[role="combobox"] { font-family:'DM Sans','Trebuchet MS',sans-serif; }
-    [data-testid="stButton"] button[kind="primary"],[data-testid="stDownloadButton"] button { background:var(--coral) !important; border:2px solid var(--ink) !important; color:var(--ink) !important; font-weight:700; min-height:42px; }
-    :focus-visible { outline:3px solid var(--blue) !important; outline-offset:3px !important; }
+    .notice { background:rgba(251,191,36,.10); color:var(--ink); border:1px solid rgba(251,191,36,.26); border-left:4px solid var(--amber); padding:.9rem 1.1rem; border-radius:14px; line-height:1.55; }
+    .notice b { color:var(--ink); }
+    .recommendation { background:linear-gradient(120deg, rgba(167,139,250,.24), rgba(12,9,22,.92)); border:1px solid rgba(167,139,250,.35); border-radius:18px; padding:1.35rem 1.6rem; box-shadow:0 20px 50px rgba(0,0,0,.42); }
+    .recommendation .eyebrow { color:var(--violet-soft) !important; font-size:.72rem; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+    .recommendation h2 { margin:.4rem 0; }
+    [data-testid="stSidebar"] { background:linear-gradient(180deg, rgba(20,15,33,.97), rgba(9,7,16,.99)); border-right:1px solid var(--line); }
+    [data-testid="stSidebar"] .block-container { padding-top:1rem; }
+    .brand { display:flex; align-items:center; gap:.65rem; padding:.2rem 0 1rem; }
+    .brand-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; background:linear-gradient(135deg,#C7B9F7,#8B5CF6); color:#0B0713; box-shadow:0 10px 24px rgba(139,92,246,.45); }
+    .brand-name { font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:.98rem; line-height:1.15; color:var(--ink); }
+    .brand-sub { font-size:.7rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+    .navcard { display:flex; flex-direction:column; gap:.3rem; margin:.2rem 0 .9rem; }
+    .navitem { display:flex; align-items:center; gap:.6rem; padding:.55rem .75rem; border-radius:12px; font-size:.85rem; color:var(--muted); border:1px solid transparent; }
+    .navitem::before { content:""; width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.28); flex:0 0 auto; }
+    .navitem.active { background:rgba(255,255,255,.08); border-color:var(--line); color:var(--ink); font-weight:600; }
+    .navitem.active::before { background:var(--violet); box-shadow:0 0 10px rgba(167,139,250,.9); }
+    [data-testid="stTabs"] [role="tablist"] { display:flex; flex-wrap:wrap; gap:.3rem; background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:14px; padding:.35rem; margin-bottom:.9rem; }
+    [data-testid="stTab"] { border-radius:10px; padding:.45rem .85rem !important; border:1px solid transparent; cursor:pointer; transition:background 160ms ease,color 160ms ease; }
+    [data-testid="stTab"] p { color:var(--muted) !important; font-size:.83rem; font-weight:600; margin:0; }
+    [data-testid="stTab"]:hover { background:rgba(255,255,255,.06); }
+    [data-testid="stTab"]:hover p { color:var(--ink) !important; }
+    [data-testid="stTab"][aria-selected="true"] { background:var(--lilac) !important; box-shadow:0 8px 20px rgba(139,92,246,.28); }
+    [data-testid="stTab"][aria-selected="true"] p { color:#0B0713 !important; font-weight:700; }
+    [data-testid="stTab"] .react-aria-SelectionIndicator { display:none !important; }
+    [data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display:none !important; }
+    [data-testid="stDataFrame"], [data-testid="stTable"] { border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--card); }
+    [data-testid="stTextInput"] input, [data-testid="stTextArea"] textarea, [data-testid="stNumberInput"] input, [data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:rgba(255,255,255,.05) !important; border:1px solid var(--line) !important; border-radius:11px !important; color:var(--ink) !important; }
+    button, input, textarea, [role="combobox"] { font-family:'DM Sans','Trebuchet MS',sans-serif; }
+    [data-testid="stButton"] button[kind="primary"], [data-testid="stDownloadButton"] button { background:var(--lilac) !important; border:1px solid rgba(255,255,255,.32) !important; border-radius:12px !important; color:#0B0713 !important; font-weight:700; min-height:44px; box-shadow:0 12px 28px rgba(139,92,246,.34); }
+    [data-testid="stButton"] button[kind="primary"]:hover, [data-testid="stDownloadButton"] button:hover { filter:brightness(1.06); }
+    [data-testid="stMetric"] { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; backdrop-filter:blur(10px); }
+    [data-testid="stMetricLabel"] p { color:var(--muted) !important; font-size:.78rem; }
+    [data-testid="stMetricValue"] { font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink) !important; font-size:1.12rem; }
+    [data-testid="stPlotlyChart"] { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:.55rem .4rem .1rem; backdrop-filter:blur(10px); }
+    [data-testid="stMetricDelta"] { color:var(--mint) !important; }
+    [data-testid="stAlertContainer"], [data-testid="stAlert"] { background:var(--card) !important; border:1px solid var(--line) !important; border-radius:14px !important; }
+    [data-testid="stAlertContainer"] p, [data-testid="stAlert"] p { color:var(--ink) !important; }
+    [data-testid="stExpander"] details { background:var(--card); border:1px solid var(--line) !important; border-radius:14px; }
+    [data-testid="stExpander"] summary { color:var(--ink); }
+    [data-testid="stExpander"] summary:hover { color:var(--violet-soft); }
+    [data-testid="stLatex"], .katex, .katex * { color:var(--ink) !important; }
+    hr { border-color:var(--line) !important; }
+    [data-testid="stSidebar"] hr { border-color:var(--line) !important; }
+    [data-testid="stCaptionContainer"] { color:var(--muted); }
+    :focus-visible { outline:2px solid var(--violet) !important; outline-offset:2px !important; }
     @keyframes pop-in { 0% { opacity:0; transform:translateY(14px) scale(.985); } 75% { opacity:1; transform:translateY(-2px) scale(1.004); } 100% { transform:translateY(0) scale(1); } }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
-    @media (max-width:720px) { .block-container { padding-left:1rem; padding-right:1rem; } .hero { padding:1.4rem; border-radius:16px; } .hero-copy { font-size:.94rem; } }
+    @media (max-width:720px) { .block-container { padding-left:1rem; padding-right:1rem; } .hero { padding:1.4rem; border-radius:18px; } .hero-copy { font-size:.94rem; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -97,9 +156,24 @@ st.markdown(
 )
 
 with st.sidebar:
+    st.markdown(
+        f"<div class='brand'><div class='brand-mark'>{html.escape(COMPANY_NAME[:1])}</div>"
+        f"<div><div class='brand-name'>{html.escape(COMPANY_NAME)}</div>"
+        "<div class='brand-sub'>Decision Studio</div></div></div>",
+        unsafe_allow_html=True,
+    )
     st.markdown("<p class='section-label'>Quick guide</p>", unsafe_allow_html=True)
     st.markdown("### Explore the decision")
-    st.markdown("A · define the business problem\n\nB · edit the inputs\n\nC · inspect calculations\n\nD · compare recommendations\n\nE · review the formulas")
+    st.markdown(
+        "<div class='navcard'>"
+        "<div class='navitem active'>A · define the business problem</div>"
+        "<div class='navitem'>B · edit the inputs</div>"
+        "<div class='navitem'>C · inspect calculations</div>"
+        "<div class='navitem'>D · compare recommendations</div>"
+        "<div class='navitem'>E · review the formulas</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
     st.divider()
     st.caption("Change any input and every result updates automatically.")
 
@@ -329,21 +403,21 @@ with tab_d:
         left_chart, right_chart = st.columns(2)
         with left_chart:
             fig = go.Figure()
-            fig.add_bar(x=alternatives, y=matrix_results["scores"], marker_color=["#FF5A4F", "#FFE247", "#3155D8"], text=[f"{x:.2f}" for x in matrix_results["scores"]], textposition="outside")
-            fig.update_layout(title="Decision Matrix · weighted score", yaxis_title="Score (out of 5)", yaxis=dict(range=[0, 5.5]), showlegend=False, margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#FCFAFF", font=dict(color="#17152B"))
-            st.plotly_chart(fig, width="stretch")
+            fig.add_bar(x=alternatives, y=matrix_results["scores"], marker_color=["#A78BFA", "#5EEAD4", "#FBBF24"], text=[f"{x:.2f}" for x in matrix_results["scores"]], textposition="outside")
+            fig.update_layout(title="Decision Matrix · weighted score", yaxis_title="Score (out of 5)", yaxis=dict(range=[0, 5.5]), showlegend=False, margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#EDE9F7"))
+            st.plotly_chart(_dark_figure(fig), width="stretch")
         with right_chart:
             fig = go.Figure()
-            fig.add_bar(x=alternatives, y=analysis_results["expected_values"], marker_color=["#FF5A4F", "#FFE247", "#3155D8"], text=[f"{x:.2f}" for x in analysis_results["expected_values"]], textposition="outside")
-            fig.add_hline(y=0, line_color="#17152B", line_width=1)
-            fig.update_layout(title="Decision Analysis · expected net profit", yaxis_title="EGP thousands", margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#FCFAFF", font=dict(color="#17152B"))
-            st.plotly_chart(fig, width="stretch")
+            fig.add_bar(x=alternatives, y=analysis_results["expected_values"], marker_color=["#A78BFA", "#5EEAD4", "#FBBF24"], text=[f"{x:.2f}" for x in analysis_results["expected_values"]], textposition="outside")
+            fig.add_hline(y=0, line_color="rgba(237,233,247,.45)", line_width=1)
+            fig.update_layout(title="Decision Analysis · expected net profit", yaxis_title="EGP thousands", margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#EDE9F7"))
+            st.plotly_chart(_dark_figure(fig), width="stretch")
 
         payoff_fig = go.Figure()
         for i, campaign in enumerate(alternatives):
-            payoff_fig.add_bar(name=campaign, x=DEMAND_STATES, y=payoff_values[i], marker_color=["#FF5A4F", "#FFE247", "#3155D8"][i])
-        payoff_fig.update_layout(title="Net payoff by demand state", barmode="group", yaxis_title="EGP thousands", margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#FCFAFF", font=dict(color="#17152B"), legend=dict(orientation="h", y=-.22))
-        st.plotly_chart(payoff_fig, width="stretch")
+            payoff_fig.add_bar(name=campaign, x=DEMAND_STATES, y=payoff_values[i], marker_color=["#A78BFA", "#5EEAD4", "#FBBF24"][i])
+        payoff_fig.update_layout(title="Net payoff by demand state", barmode="group", yaxis_title="EGP thousands", margin=dict(l=10, r=10, t=55, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#EDE9F7"), legend=dict(orientation="h", y=-.22))
+        st.plotly_chart(_dark_figure(payoff_fig), width="stretch")
 
         result_table = pd.DataFrame({
             "Campaign": alternatives,
